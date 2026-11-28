@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "_m.html" import csrf, icon, page_head, empty %}
+{% block title %}Departments - AIC Enterprise{% endblock %}
+{% block content %}
+{% call page_head('Departments', 'Departments control who can see department-level documents.', 'building') %}{% endcall %}
+<div class="grid split">
+  <section class="card"><h2>Departments</h2>{% if depts %}<div class="list">{% for d in depts %}<div class="list-item"><span class="chip">{{ icon('building', 12) }}</span><div class="grow"><b>{{ d.name }}</b><small>{{ d.description }}</small></div></div>{% endfor %}</div>{% else %}{% call empty('building', 'No departments yet') %}{% endcall %}{% endif %}</section>
+  <section class="card"><h2>Add a department</h2><form method="post">{{ csrf() }}<label for="dn">Name</label><input id="dn" name="name" required minlength="2"><p class="mt"><button class="btn-brand">{{ icon('plus', 16) }} Add department</button></p></form></section>
+</div>
+{% endblock %}

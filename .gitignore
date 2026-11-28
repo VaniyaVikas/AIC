@@ -1,0 +1,31 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/*.db
+data/vector/
+data/uploads/
+logs/
+.ruff_cache/
+.pytest_cache/
+node_modules/
+
+# Local databases and runtime data
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Secrets
+.env
+
+# Python environments
+.venv/
+venv/
+
+# Runtime files
+logs/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/

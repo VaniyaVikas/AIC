@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_m.html" import badge, icon, donut, bar, page_head, empty %}
+{% block title %}Analytics - AIC Enterprise{% endblock %}
+{% block content %}
+{% call page_head('Analytics', 'Workflow outcomes, task results, agent performance, tool usage and model cost.', 'chart') %}{% endcall %}
+{% set wf = d.workflows %}{% set tk = d.tasks %}
+<div class="grid cols-2 mb">
+  <section class="card"><h2>Workflows by status</h2>{% set total = wf.values()|sum %}{% if total %}<div class="donut-wrap">{{ donut([('Completed', wf.get('completed', 0), 'c-ok'), ('In progress', wf.get('running', 0) + wf.get('pending', 0), 'c-run'), ('Awaiting', wf.get('awaiting_approval', 0), 'c-wait'), ('Failed', wf.get('failed', 0) + wf.get('timed_out', 0), 'c-bad'), ('Cancelled', wf.get('cancelled', 0), 'c-idle')], total) }}
+    <div class="legend">{% for k, v in wf.items() %}<div>{{ badge(k) }}<b>{{ v }}</b></div>{% endfor %}</div></div>{% else %}{% call empty('chart', 'Nothing to show yet') %}{% endcall %}{% endif %}</section>
+  <section class="card"><h2>Tasks by status</h2>{% set tt = tk.values()|sum %}{% if tt %}<div class="donut-wrap">{{ donut([('Completed', tk.get('completed', 0), 'c-ok'), ('Pending', tk.get('pending', 0) + tk.get('in_progress', 0), 'c-run'), ('Failed', tk.get('failed', 0), 'c-bad'), ('Skipped', tk.get('skipped', 0), 'c-idle')], tt) }}
+    <div class="legend">{% for k, v in tk.items() %}<div>{{ badge(k) }}<b>{{ v }}</b></div>{% endfor %}</div></div>{% else %}{% call empty('tasks', 'No tasks yet') %}{% endcall %}{% endif %}</section>
+</div>
+<div class="grid cols-2">
+  <section class="card"><h2>Agent performance</h2>{% if d.agent_performance %}<div class="bars">{% for a in d.agent_performance %}<div class="bar-row"><div><span><span class="chip">{{ icon(AGENT_ICONS.get(a.agent_type, 'bot'), 12) }} {{ a.agent_type|replace('_', ' ') }}</span> <span class="muted">{{ a.executions }} runs &middot; {{ a.avg_duration_ms }} ms</span></span><b>{{ (a.success_rate * 100)|round|int }}%</b></div>{{ bar(a.success_rate * 100, 100) }}</div>{% endfor %}</div>
+    {% else %}{% call empty('bot', 'No agent runs yet') %}{% endcall %}{% endif %}</section>
+  <section class="card"><h2>Tool usage</h2>{% if d.tool_usage %}{% set mx = d.tool_usage.values()|max %}<div class="bars">{% for k, v in d.tool_usage.items() %}<div class="bar-row"><div><span class="mono">{{ k }}</span><b>{{ v }}</b></div>{{ bar(v, mx, 'blue') }}</div>{% endfor %}</div>
+    {% else %}{% call empty('plug', 'No tool calls yet') %}{% endcall %}{% endif %}</section>
+  {% if d.llm_usage %}<section class="card"><h2>Model usage (all users)</h2><table><tbody><tr><td>Calls</td><td><b>{{ d.llm_usage.calls }}</b></td></tr><tr><td>Prompt tokens</td><td><b>{{ d.llm_usage.prompt_tokens }}</b></td></tr><tr><td>Completion tokens</td><td><b>{{ d.llm_usage.completion_tokens }}</b></td></tr><tr><td>Average latency</td><td><b>{{ d.llm_usage.avg_latency_ms }} ms</b></td></tr></tbody></table></section>{% endif %}
+</div>
+{% endblock %}

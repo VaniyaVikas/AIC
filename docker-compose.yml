@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: aic
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: aic
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aic"]
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+  api:
+    build: .
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    env_file: .env
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+asyncpg://aic:${POSTGRES_PASSWORD}@db:5432/aic
+      REDIS_URL: redis://redis:6379/0
+      WEB_URL: ${WEB_PUBLIC_URL:-http://localhost:5000}
+    ports: ["8000:8000"]
+    volumes: [appdata:/app/data]
+  web:
+    build: .
+    command: ["python", "-m", "webui"]
+    depends_on: [api]
+    environment:
+      WEB_ENV: production
+      WEB_BACKEND_URL: http://api:8000
+      WEB_SECRET_KEY: ${WEB_SECRET_KEY:?set WEB_SECRET_KEY (>=32 chars) in .env}
+      WEB_COOKIE_SECURE: ${WEB_COOKIE_SECURE:-0}
+    ports: ["5000:5000"]
+volumes:
+  pgdata:
+  appdata:

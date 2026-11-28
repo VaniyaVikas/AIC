@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% from "_m.html" import icon %}
+{% block content %}<div class="error-page"><div><h1>{{ code }}</h1><p class="sub">{{ message }}</p><p><a class="btn btn-brand" href="{{ url_for('dashboard') }}">{{ icon('grid', 18) }} Back to dashboard</a></p></div></div>{% endblock %}
+{% block public %}<div class="error-page"><div><h1>{{ code }}</h1><p class="sub">{{ message }}</p><p><a class="btn btn-brand" href="{{ url_for('login') }}">Sign in</a></p></div></div>{% endblock %}

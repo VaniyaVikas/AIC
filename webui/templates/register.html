@@ -1,0 +1,13 @@
+{% extends "auth_base.html" %}{% from "_m.html" import csrf, icon %}
+{% block title %}Create account - AIC Enterprise{% endblock %}
+{% block auth %}
+<form method="post">{{ csrf() }}
+  <h1>Create your account</h1><p class="sub">New accounts start as Employee. An administrator can change your role.</p>
+  <label for="n">Full name</label><input id="n" name="full_name" required autofocus>
+  <label for="e">Email</label><input id="e" name="email" type="email" required autocomplete="username">
+  <label for="p">Password</label><input id="p" name="password" type="password" required autocomplete="new-password">
+  <p class="hint">At least 10 characters with upper case, lower case and a digit.</p>
+  <button class="btn-block btn-brand">Create account {{ icon('arrow', 18) }}</button>
+  <div class="auth-links"><span>Already registered? <a href="{{ url_for('login') }}">Sign in</a></span></div>
+</form>
+{% endblock %}

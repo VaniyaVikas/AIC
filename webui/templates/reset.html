@@ -1,0 +1,10 @@
+{% extends "auth_base.html" %}{% from "_m.html" import csrf, icon %}
+{% block auth %}
+<form method="post">{{ csrf() }}<input type="hidden" name="token" value="{{ token }}">
+  <h1>Choose a new password</h1><p class="sub">You will be signed out everywhere after this.</p>
+  <label for="p">New password</label><input id="p" name="new_password" type="password" required autocomplete="new-password" autofocus>
+  <label for="c">Repeat password</label><input id="c" name="confirm" type="password" required autocomplete="new-password">
+  <p class="hint">At least 10 characters with upper case, lower case and a digit.</p>
+  <button class="btn-block btn-brand">{{ icon('lock', 18) }} Update password</button>
+</form>
+{% endblock %}

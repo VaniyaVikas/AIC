@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% from "_m.html" import csrf, badge, icon, page_head, empty %}
+{% block title %}Knowledge base - AIC Enterprise{% endblock %}
+{% block content %}
+{% call page_head('Knowledge base', 'Upload company documents. Agents and the assistant only see what the person asking is allowed to see.', 'book') %}{% endcall %}
+<div class="grid cols-2 mb">
+  <section class="card"><h2>{{ icon('upload', 18) }} Upload a document</h2>
+    <form method="post" enctype="multipart/form-data">{{ csrf() }}<input type="hidden" name="action" value="upload">
+      <div class="dropzone">{{ icon('upload', 28) }}<div><b>Drop a file here or click to browse</b></div><span class="dz-name">PDF, DOCX, TXT, CSV, Markdown or HTML</span><input id="f" type="file" name="file" accept=".pdf,.docx,.txt,.csv,.md,.html,.htm" required aria-label="File"></div>
+      <div class="grid cols-2"><div><label for="l">Who can read it</label><select id="l" name="access_level"><option value="private">Only me</option><option value="department">My department</option><option value="organization">Everyone</option></select></div>
+        <div><label for="k">Knowledge base</label><select id="k" name="knowledge_base_id"><option value="">None</option>{% for k in kbs %}<option value="{{ k.id }}">{{ k.name }}</option>{% endfor %}</select></div></div>
+      <p class="mt"><button class="btn-brand">{{ icon('upload', 16) }} Upload and index</button></p></form></section>
+  <section class="card"><h2>{{ icon('search', 18) }} Ask the knowledge base</h2>
+    <form method="post" class="row">{{ csrf() }}<input type="hidden" name="action" value="ask"><input name="q" value="{{ q }}" aria-label="Question" required minlength="2" placeholder="How many days of annual leave do we get?"><button class="btn-brand">{{ icon('send', 16) }} Ask</button></form>
+    {% if answer %}<div class="mt"><p><b>{{ answer.answer }}</b></p>
+      {% if answer.grounded %}<div class="cite">Sources: {% for c in answer.citations %}[{{ c.number }}] {{ c.source }}{{ ', ' if not loop.last }}{% endfor %}</div>
+      {% else %}<div class="note">No supporting document was found, so no answer is given.</div>{% endif %}</div>{% endif %}
+    {% if hits %}<details class="mt"><summary>Matching passages ({{ hits|length }})</summary>{% for h in hits %}<p class="mono"><b>{{ h.source }}</b>: {{ h.text[:220] }}</p>{% endfor %}</details>{% endif %}</section>
+</div>
+<div class="grid split">
+  <section class="card"><h2>Documents you can access</h2>
+    {% if docs["items"] %}<div class="table-wrap"><table><thead><tr><th>Name</th><th>Access</th><th>Status</th><th>Chunks</th><th></th></tr></thead><tbody>
+      {% for d in docs["items"] %}<tr><td><b>{{ d.filename }}</b></td><td><span class="chip">{{ d.access_level }}</span></td><td>{{ badge(d.status) }}</td><td>{{ d.chunk_count }}</td>
+        <td><form method="post" action="{{ url_for('document_delete', did=d.id) }}" class="inline" data-confirm="Delete this document?">{{ csrf() }}<button class="btn-ghost btn-sm" aria-label="Delete {{ d.filename }}">{{ icon('trash', 14) }}</button></form></td></tr>{% endfor %}</tbody></table></div>
+    {% else %}{% call empty('book', 'No documents yet', 'Upload a policy or handbook to get started.') %}{% endcall %}{% endif %}</section>
+  <section class="card"><h2>Knowledge bases</h2>
+    <form method="post" class="row mb">{{ csrf() }}<input type="hidden" name="action" value="create_kb"><input name="name" aria-label="Name" required minlength="2" placeholder="e.g. HR policies"><button class="btn-ghost btn-sm">{{ icon('plus', 14) }} Create</button></form>
+    {% if kbs %}<div class="list">{% for k in kbs %}<div class="list-item"><span class="chip">{{ icon('book', 12) }}</span><div class="grow"><b>{{ k.name }}</b></div>
+      <form method="post" action="{{ url_for('kb_delete', kid=k.id) }}" class="inline" data-confirm="Delete this knowledge base?">{{ csrf() }}<button class="btn-ghost btn-sm" aria-label="Delete {{ k.name }}">{{ icon('trash', 14) }}</button></form></div>{% endfor %}</div>
+    {% else %}<p class="muted">Group related documents together so searches can be scoped.</p>{% endif %}</section>
+</div>
+{% endblock %}

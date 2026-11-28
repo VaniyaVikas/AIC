@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "_m.html" import csrf, icon, page_head %}
+{% block title %}Users - AIC Enterprise{% endblock %}
+{% block content %}
+{% call page_head('Users', 'New accounts start as Employee. ' ~ ('Change a role, department or status, then press Save on that row.' if g.user.role in ADMIN else 'Only administrators can change users.'), 'users') %}{% endcall %}
+<section class="card mb"><div class="table-wrap"><table><thead><tr><th>Person</th><th>Role</th><th>Department</th><th>Status</th>{% if g.user.role in ADMIN %}<th></th>{% endif %}</tr></thead><tbody>
+{% for u in d["items"] %}<tr><td><div class="row"><span class="avatar">{{ u.full_name|initials }}</span><div><b>{{ u.full_name }}</b><br><span class="muted">{{ u.email }}</span></div></div></td>
+  {% if g.user.role in ADMIN %}
+  <td colspan="4"><form method="post" class="row">{{ csrf() }}<input type="hidden" name="user_id" value="{{ u.id }}">
+    <select name="role" aria-label="Role for {{ u.email }}" class="w-auto">{% for r in ROLES %}<option {{ 'selected' if r == u.role }}>{{ r }}</option>{% endfor %}</select>
+    <select name="department_id" aria-label="Department for {{ u.email }}" class="w-auto"><option value="">(unchanged)</option>{% for dp in depts %}<option value="{{ dp.id }}" {{ 'selected' if dp.id == u.department_id }}>{{ dp.name }}</option>{% endfor %}</select>
+    <select name="is_active" aria-label="Active for {{ u.email }}" class="w-auto"><option value="1" {{ 'selected' if u.is_active }}>active</option><option value="0" {{ 'selected' if not u.is_active }}>deactivated</option></select>
+    <button class="btn-sm">{{ icon('check', 14) }} Save</button></form></td>
+  {% else %}<td>{{ u.role|replace('_', ' ') }}</td><td>{{ u.department_id or '-' }}</td><td>{{ 'active' if u.is_active else 'inactive' }}</td>{% endif %}</tr>{% endfor %}</tbody></table></div></section>
+<section class="card"><h2>{{ icon('lock', 18) }} Role permissions</h2>{% for role, perms in roles.items() %}<details><summary><b>{{ role|replace('_', ' ') }}</b> <span class="muted">({{ perms|length }} permissions)</span></summary><p class="row mt">{% for p in perms %}<span class="chip mono">{{ p }}</span>{% endfor %}</p></details>{% endfor %}</section>
+{% endblock %}

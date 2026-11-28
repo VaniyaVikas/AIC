@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "_m.html" import icon, page_head, empty %}
+{% block title %}Reports - AIC Enterprise{% endblock %}
+{% block content %}
+{% call page_head('Reports', 'Every finished workflow produces a report with its results, evidence and verification outcome.', 'file') %}{% endcall %}
+{% if not reports %}<section class="card">{% call empty('file', 'No reports yet', 'Reports appear when a workflow finishes.') %}{% endcall %}</section>{% endif %}
+{% for r in reports %}<section class="card mb"><div class="row spread"><h2>{{ r.title }}</h2><span class="muted">{{ r.created_at|dt }}</span></div>
+  <details><summary>Show report</summary><div class="report md mt">{{ r.body|md }}</div></details>
+  <p class="mt"><a href="{{ url_for('workflow_detail', wid=r.workflow_id) }}">Open workflow {{ icon('arrow', 14) }}</a></p></section>{% endfor %}
+{% endblock %}

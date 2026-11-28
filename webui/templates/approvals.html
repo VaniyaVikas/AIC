@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% from "_m.html" import csrf, badge, icon, page_head, empty %}
+{% block title %}Approvals - AIC Enterprise{% endblock %}
+{% block content %}
+{% call page_head('Approvals', 'Agents cannot send emails, change records or take other sensitive actions until a person approves them here.', 'shield') %}{% endcall %}
+<nav class="tabs" aria-label="Status">{% for s in ['pending','approved','rejected','expired'] %}<a class="{{ 'on' if s == status }}" href="{{ url_for('approvals', status=s) }}">{{ s }}</a>{% endfor %}</nav>
+{% if not d["items"] %}<section class="card">{% call empty('shield', 'No ' ~ status ~ ' approvals', 'Sensitive actions requested by agents will appear here.') %}{% endcall %}</section>{% endif %}
+{% for a in d["items"] %}<section class="card approval {{ a.status }} mb">
+  <div class="row spread"><div class="row"><strong>{{ icon('mail' if 'email' in a.action else 'alert', 18) }} {{ a.action }}</strong> {{ badge(a.status) }} {{ badge(a.risk_level) }}</div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('workflow_detail', wid=a.workflow_id) }}">View workflow</a></div>
+  {% if a.action == 'send_email' and a.details.arguments.to %}
+  <div class="email-preview"><div><span>To</span><b>{{ a.details.arguments.to }}</b></div><div><span>Subject</span><b>{{ a.details.arguments.subject }}</b></div><p>{{ a.details.arguments.body }}</p></div>
+  {% else %}<pre class="args">{{ a.details.arguments | tojson(indent=2) }}</pre>{% endif %}
+  <small class="muted">Requested {{ a.created_at|dt }} &middot; expires {{ a.expires_at|dt }}{% if a.decision_comment %} &middot; comment: {{ a.decision_comment }}{% endif %}</small>
+  {% if a.status == 'pending' and g.user.role in MANAGER %}
+    {% if a.requested_by == g.user.id and g.user.role != 'super_admin' %}<div class="note mt">You requested this action, so someone else must approve it.</div>
+    {% else %}<form method="post" action="{{ url_for('approval_decide', aid=a.id) }}" class="row mt">{{ csrf() }}
+      <input name="comment" aria-label="Comment" placeholder="Comment (required to reject)">
+      <button class="ok" name="decision" value="approve">{{ icon('check', 16) }} Approve</button><button class="danger" name="decision" value="reject">{{ icon('x', 16) }} Reject</button></form>{% endif %}
+  {% endif %}</section>{% endfor %}
+{% endblock %}

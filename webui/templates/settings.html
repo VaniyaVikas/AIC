@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "_m.html" import csrf, icon, page_head, empty %}
+{% block title %}Settings - AIC Enterprise{% endblock %}
+{% block content %}
+{% call page_head('Settings', 'Signed in as ' ~ g.user.email ~ ' (' ~ g.user.role|replace('_', ' ') ~ ').', 'sliders') %}{% endcall %}
+<div class="grid cols-2">
+  <section class="card"><h2>Notifications</h2>{% if notes %}<div class="list">{% for n in notes %}<div class="list-item"><div class="grow"><b>{{ n.message }}</b><small>{{ n.created_at|dt }}</small></div>
+    {% if not n.is_read %}<form method="post" class="inline">{{ csrf() }}<input type="hidden" name="action" value="notif_read"><input type="hidden" name="id" value="{{ n.id }}"><button class="btn-ghost btn-sm">{{ icon('check', 14) }} Mark read</button></form>{% endif %}</div>{% endfor %}</div>
+    {% else %}{% call empty('check', 'You are all caught up') %}{% endcall %}{% endif %}</section>
+  <section class="card"><h2>What the assistant remembers about you</h2>
+    <form method="post" class="row mb">{{ csrf() }}<input type="hidden" name="action" value="memory_add"><input name="key" aria-label="Topic" required placeholder="Topic, e.g. report tone"><input name="value" aria-label="Preference" required placeholder="Preference"><button class="btn-brand btn-sm">{{ icon('plus', 14) }} Save</button></form>
+    {% if mem %}<div class="list">{% for m in mem %}<div class="list-item"><div class="grow"><b>{{ m.key }}</b><small>{{ m.value }}</small></div><form method="post" class="inline" data-confirm="Forget this?">{{ csrf() }}<input type="hidden" name="action" value="memory_delete"><input type="hidden" name="id" value="{{ m.id }}"><button class="btn-ghost btn-sm" aria-label="Forget {{ m.key }}">{{ icon('trash', 14) }}</button></form></div>{% endfor %}</div>
+    {% else %}<p class="muted">Nothing saved. Memories expire automatically and only you can see them.</p>{% endif %}</section>
+</div>
+{% endblock %}

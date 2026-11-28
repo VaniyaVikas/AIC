@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_m.html" import icon, net %}
+{% block public %}
+<div class="auth-shell">
+  <section class="auth-art" aria-hidden="false">
+    {{ net() }}
+    <a class="brand" href="{{ url_for('login') }}"><span class="brand-mark">{{ icon('spark', 20) }}</span><span><b>AIC Enterprise</b><small>AI workforce platform</small></span></a>
+    <div>
+      <h2>An AI workforce you stay in charge of.</h2>
+      <ul>
+        <li>{{ icon('flow', 20) }}<span><b>Plan, delegate, verify</b>Specialist agents work in parallel and their output is reviewed before you see it.</span></li>
+        <li>{{ icon('shield', 20) }}<span><b>Human approval built in</b>Emails, payments and other sensitive actions wait for a person.</span></li>
+        <li>{{ icon('book', 20) }}<span><b>Answers with sources</b>Knowledge answers cite documents, and respect who may read them.</span></li>
+      </ul>
+    </div>
+    <small class="muted">Every action is recorded in the audit log.</small>
+  </section>
+  <section class="auth-form"><div class="auth-card">{% block auth %}{% endblock %}</div></section>
+</div>
+{% endblock %}

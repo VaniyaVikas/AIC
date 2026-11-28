@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "_m.html" import pager, icon, page_head, empty %}
+{% block title %}Audit log - AIC Enterprise{% endblock %}
+{% block content %}
+{% call page_head('Audit log', 'Append-only record of sign-ins, approvals, workflow runs and administrative changes.', 'clipboard') %}{% endcall %}
+<form method="get" class="row mb"><input name="action" value="{{ action }}" aria-label="Action prefix" placeholder="Filter by action, e.g. approval or auth"><button class="btn-ghost">{{ icon('search', 16) }} Filter</button></form>
+<section class="card">{% if d["items"] %}<div class="table-wrap"><table><thead><tr><th>Time</th><th>Action</th><th>Actor</th><th>Resource</th></tr></thead><tbody>
+  {% for a in d["items"] %}<tr><td class="muted">{{ a.created_at|dt }}</td><td class="mono"><b>{{ a.action }}</b></td><td class="mono">{{ (a.actor_id or '-')[:8] }}</td><td class="mono">{{ a.resource_type or '' }} {{ (a.resource_id or '')[:8] }}</td></tr>{% endfor %}</tbody></table></div>
+  {{ pager('audit', d, page, action=action) }}{% else %}{% call empty('clipboard', 'No audit entries match') %}{% endcall %}{% endif %}</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_m.html" import csrf, icon, page_head %}
+{% block title %}Assistant - AIC Enterprise{% endblock %}
+{% block content %}
+{% call page_head('Assistant', 'Ask about company knowledge, or switch to Workflow to hand the AI team a business objective.', 'message') %}{% endcall %}
+<div class="chat-layout">
+  <aside class="card"><a class="btn btn-ghost btn-sm w-auto mb" href="{{ url_for('chat') }}">{{ icon('plus', 15) }} New conversation</a>
+    <nav class="convs" aria-label="Conversations">{% for c in convs %}<a class="{{ 'on' if c.id == cid }}" href="{{ url_for('chat', c=c.id) }}">{{ icon('message', 15) }}<span>{{ c.title }}</span></a>{% endfor %}
+    {% if not convs %}<span class="muted">No conversations yet.</span>{% endif %}</nav></aside>
+  <section class="card chat-card">
+    <div class="chat-scroll">
+      {% if not msgs %}<div class="empty-state"><span class="empty-ic">{{ icon('spark', 26) }}</span><strong>How can your AI team help?</strong><p>Ask a question about your documents, or start a workflow.</p>
+        <div class="chips">
+          <button type="button" data-fill="How many days of annual leave do we get?" data-mode="chat">Ask about leave policy</button>
+          <button type="button" data-fill="Analyse the quarterly budget and expenses" data-mode="workflow">Run a budget analysis</button>
+          <button type="button" data-fill="Send a follow up email to the client about our offer" data-mode="workflow">Email a client (approval)</button></div></div>{% endif %}
+      {% for m in msgs %}<div class="bubble {{ m.role }}"><span class="av">{{ 'You' if m.role == 'user' else 'AI' }}</span><div><div class="body">{{ m.content }}</div>
+        {% if m.meta.citations %}<div class="cite">Sources: {% for c in m.meta.citations %}[{{ c.number }}] {{ c.source }}{{ ', ' if not loop.last }}{% endfor %}</div>{% endif %}
+        {% if m.meta.workflow_id %}<div class="cite"><a href="{{ url_for('workflow_detail', wid=m.meta.workflow_id) }}">Open workflow {{ icon('arrow', 13) }}</a></div>{% endif %}</div></div>{% endfor %}
+    </div>
+    <form method="post" class="composer">{{ csrf() }}<input type="hidden" name="conversation_id" value="{{ cid or '' }}">
+      <div class="seg" role="radiogroup" aria-label="Mode"><label><input type="radio" name="mode" value="chat" checked><span>{{ icon('message', 15) }} Ask</span></label><label><input type="radio" name="mode" value="workflow"><span>{{ icon('flow', 15) }} Workflow</span></label></div>
+      <input name="content" aria-label="Message" required placeholder="Ask about company policy, or describe an objective..." autocomplete="off">
+      <button class="btn-brand">{{ icon('send', 16) }} Send</button></form>
+  </section>
+</div>
+{% endblock %}

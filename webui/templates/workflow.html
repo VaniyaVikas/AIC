@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% from "_m.html" import csrf, badge, icon, empty %}
+{% block title %}Workflow - AIC Enterprise{% endblock %}
+{% block refresh %}{% if active %}<noscript><meta http-equiv="refresh" content="3"></noscript>{% endif %}{% endblock %}
+{% block body_attrs %}{% if active %}data-live{% endif %}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('workflows') }}" class="muted">&larr; All workflows</a></p>
+<header class="page-head"><div><h1>{{ w.objective }}</h1>
+  <p class="sub row">{{ badge(w.status) }} <span class="muted">Risk</span> {{ badge(w.risk_level) }} <span class="muted">Started {{ w.created_at|dt }}</span></p></div>
+  <div class="head-actions">
+    {% if w.status == 'awaiting_approval' %}<a class="btn btn-brand" href="{{ url_for('approvals') }}">{{ icon('shield', 18) }} Review approvals</a>{% endif %}
+    {% if active %}<form method="post" action="{{ url_for('workflow_cancel', wid=w.id) }}" data-confirm="Cancel this workflow?" class="inline">{{ csrf() }}<button class="btn-danger">{{ icon('x', 16) }} Cancel</button></form>{% endif %}
+  </div></header>
+<div id="live">
+  {% if w.error %}<div class="err">{{ w.error }}</div>{% endif %}
+  <section class="card mb"><h2>Progress</h2>
+    <div class="pipeline" role="list">{% for st in stages %}
+      <div class="stage {{ st.state }}" role="listitem"><span class="s-dot">{{ icon('check' if st.state == 'done' else 'alert' if st.state in ('fail','wait') else 'clock', 15) }}</span>{{ st.label }}</div>
+      {% if not loop.last %}<span class="stage-link {{ 'done' if st.state == 'done' }}"></span>{% endif %}{% endfor %}</div>
+    {% if w.status == 'awaiting_approval' %}<div class="note amber">A sensitive action is waiting for a person to approve it. The workflow resumes automatically after the decision.</div>{% endif %}
+  </section>
+  <section class="card mb"><h2>Tasks by dependency order</h2>
+    {% if not lanes %}{% call empty('clock', 'Planning in progress', 'The planner is breaking the objective into tasks.') %}{% endcall %}{% endif %}
+    <div class="lanes">{% for wave in lanes %}<div class="lane"><div class="wave">{{ 'Runs first' if loop.first else 'After wave ' ~ loop.index0 }}{% if wave|length > 1 %}<br><span class="chip">{{ icon('flow', 12) }} parallel</span>{% endif %}</div>
+      <div class="cards">{% for t in wave %}<div class="task {{ t.status }}">
+        <div class="t-head"><strong>{{ t.title }}</strong>{{ badge(t.status) }}</div>
+        <small><span class="chip">{{ icon(AGENT_ICONS.get(t.agent_type, 'bot'), 12) }} {{ t.agent_type|replace('_', ' ') }}</span>{% if t.confidence is not none %}<span>confidence {{ (t.confidence * 100)|round|int }}%</span>{% endif %}{% if t.depends_on %}<span>needs {{ t.depends_on|join(', ') }}</span>{% endif %}</small>
+        {% if t.output %}<pre>{{ t.output }}</pre>{% endif %}</div>{% endfor %}</div></div>{% endfor %}</div>
+  </section>
+  {% if w.result and w.result.report %}<section class="card mb"><h2>{{ icon('file', 18) }} Final report</h2><div class="report md">{{ w.result.report|md }}</div></section>{% endif %}
+  <section class="card"><h2>{{ icon('clock', 18) }} Execution timeline</h2>
+    {% if hist %}<div class="timeline">{% for e in hist %}<div class="tl {{ 'bad' if e.type in ('failed','cancelled') else 'warn' if e.type == 'awaiting_approval' }}"><time>{{ e.at|tm }}</time><i class="pt"></i><span>{{ e.type|replace('_', ' ') }}{% if e.node %}: <b>{{ e.node|replace('_', ' ') }}</b>{% endif %}</span></div>{% endfor %}</div>
+    {% else %}{% call empty('clock', 'No events yet') %}{% endcall %}{% endif %}
+  </section>
+</div>
+{% endblock %}

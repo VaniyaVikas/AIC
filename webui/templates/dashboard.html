@@ -1,0 +1,58 @@
+{% extends "base.html" %}{% from "_m.html" import badge, icon, donut, bar, empty, net %}
+{% block title %}Dashboard - AIC Enterprise{% endblock %}
+{% block content %}
+<section class="hero">
+  {{ net() }}
+  <h1>{{ greeting }}, {{ first }}</h1>
+  <p>Your AI workforce has {{ d.active_workflows }} workflow{{ '' if d.active_workflows == 1 else 's' }} in progress{% if d.pending_approvals %} and {{ d.pending_approvals }} action{{ '' if d.pending_approvals == 1 else 's' }} waiting for your approval{% endif %}.</p>
+  <div class="row"><a class="btn btn-brand" href="{{ url_for('workflows') }}">{{ icon('plus', 18) }} New workflow</a>
+    {% if d.pending_approvals %}<a class="btn btn-ghost" href="{{ url_for('approvals') }}">{{ icon('shield', 18) }} Review approvals</a>{% endif %}
+    <a class="btn btn-ghost" href="{{ url_for('chat') }}">{{ icon('message', 18) }} Ask the assistant</a></div>
+</section>
+
+<div class="grid cols-4 mb">
+  <section class="card kpi blue"><span class="ico">{{ icon('flow', 22) }}</span><div><b>{{ d.active_workflows }}</b><span>Workflows in progress</span></div></section>
+  <section class="card kpi amber {{ 'alert' if d.pending_approvals }}"><span class="ico">{{ icon('shield', 22) }}</span><div><b>{{ d.pending_approvals }}</b><span>Waiting for approval</span></div></section>
+  <section class="card kpi"><span class="ico">{{ icon('check', 22) }}</span><div><b>{{ d.tasks.get('completed', 0) }}</b><span>Tasks completed</span></div></section>
+  <section class="card kpi {{ 'rust' if d.tasks.get('failed', 0) else 'slate' }}"><span class="ico">{{ icon('trend', 22) }}</span><div><b>{{ (rate ~ '%') if rate is not none else '-' }}</b><span>Workflow success rate</span></div></section>
+</div>
+
+<div class="grid split mb">
+  <section class="card"><div class="card-head"><h2>Recent workflows</h2><a class="btn btn-ghost btn-sm" href="{{ url_for('workflows') }}">View all</a></div>
+    {% if d.recent %}<div class="list">{% for w in d.recent %}
+      <a class="list-item" href="{{ url_for('workflow_detail', wid=w.id) }}"><div class="grow"><b>{{ w.objective }}</b></div>{{ badge(w.status) }}<span class="chev">{{ icon('arrow', 16) }}</span></a>{% endfor %}</div>
+    {% else %}{% call empty('flow', 'No workflows yet', 'Describe a business objective and your agents will plan and run it.') %}<a class="btn btn-brand" href="{{ url_for('workflows') }}">Start your first workflow</a>{% endcall %}{% endif %}
+  </section>
+  <section class="card"><h2>Workflow outcomes</h2>
+    {% set wf = d.workflows %}{% set total = wf.values()|sum %}
+    {% if total %}<div class="donut-wrap">
+      {{ donut([('Completed', wf.get('completed', 0), 'c-ok'), ('In progress', wf.get('running', 0) + wf.get('pending', 0), 'c-run'), ('Awaiting approval', wf.get('awaiting_approval', 0), 'c-wait'), ('Failed', wf.get('failed', 0) + wf.get('timed_out', 0), 'c-bad'), ('Cancelled', wf.get('cancelled', 0), 'c-idle')], total) }}
+      <div class="legend">
+        <div><i class="c-ok"></i>Completed<b>{{ wf.get('completed', 0) }}</b></div><div><i class="c-run"></i>In progress<b>{{ wf.get('running', 0) + wf.get('pending', 0) }}</b></div>
+        <div><i class="c-wait"></i>Awaiting approval<b>{{ wf.get('awaiting_approval', 0) }}</b></div><div><i class="c-bad"></i>Failed<b>{{ wf.get('failed', 0) + wf.get('timed_out', 0) }}</b></div><div><i class="c-idle"></i>Cancelled<b>{{ wf.get('cancelled', 0) }}</b></div></div>
+    </div>{% else %}{% call empty('chart', 'Nothing to chart yet') %}{% endcall %}{% endif %}
+  </section>
+</div>
+
+<section class="card mb"><div class="card-head"><h2>Your agent workforce</h2><a class="btn btn-ghost btn-sm" href="{{ url_for('agents') }}">All agents</a></div>
+  <div class="agents">{% for a in agents %}{% set p = perf.get(a.agent_type) %}
+    <a class="agent {{ '' if p else 'idle' }}" href="{{ url_for('agents', a=a.agent_type) }}">
+      {% if p %}<span class="live" title="Has run tasks"></span>{% endif %}
+      <div class="a-top"><span class="a-ico">{{ icon(AGENT_ICONS.get(a.agent_type, 'bot'), 20) }}</span><b>{{ a.name }}</b></div>
+      <div class="a-meta"><span>{{ p.executions if p else 0 }} run{{ '' if p and p.executions == 1 else 's' }}</span><span>{{ ((p.success_rate * 100)|round|int ~ '% ok') if p else 'idle' }}</span></div>
+    </a>{% endfor %}</div>
+</section>
+
+<div class="grid cols-2">
+  <section class="card"><h2>Tool usage</h2>
+    {% if d.tool_usage %}{% set mx = d.tool_usage.values()|max %}<div class="bars">{% for k, v in d.tool_usage.items() %}<div class="bar-row"><div><span class="mono">{{ k }}</span><b>{{ v }}</b></div>{{ bar(v, mx) }}</div>{% endfor %}</div>
+    {% else %}{% call empty('plug', 'No tool calls yet') %}{% endcall %}{% endif %}</section>
+  <section class="card"><h2>Model usage</h2>
+    {% if d.llm_usage %}<div class="grid pair">
+      <div class="kpi slate"><span class="ico">{{ icon('cpu', 22) }}</span><div><b>{{ d.llm_usage.calls }}</b><span>Model calls</span></div></div>
+      <div class="kpi slate"><span class="ico">{{ icon('clock', 22) }}</span><div><b>{{ d.llm_usage.avg_latency_ms }}<small class="muted"> ms</small></b><span>Average latency</span></div></div>
+      <div class="kpi slate"><span class="ico">{{ icon('upload', 22) }}</span><div><b>{{ d.llm_usage.prompt_tokens }}</b><span>Prompt tokens</span></div></div>
+      <div class="kpi slate"><span class="ico">{{ icon('send', 22) }}</span><div><b>{{ d.llm_usage.completion_tokens }}</b><span>Completion tokens</span></div></div></div>
+    {% else %}{% call empty('cpu', 'Administrators only', 'Model usage is visible to administrators.') %}{% endcall %}{% endif %}</section>
+</div>
+{% endblock %}

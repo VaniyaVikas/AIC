@@ -1,0 +1,59 @@
+{% from "_m.html" import csrf, icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  {% block refresh %}{% endblock %}
+  <title>{% block title %}AIC Enterprise{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body {% block body_attrs %}{% endblock %}>
+{% set flashes = get_flashed_messages(with_categories=true) %}
+{% if flashes %}<div class="flash-stack" role="status" aria-live="polite">
+  {% for cat, msg in flashes %}<div class="flash {{ cat }}">{{ icon('check' if cat == 'success' else 'alert' if cat == 'error' else 'spark', 18) }}<span>{{ msg }}</span><button type="button" class="flash-x" aria-label="Dismiss">{{ icon('x', 14) }}</button></div>{% endfor %}
+</div>{% endif %}
+{% if g.user %}
+<a class="skip" href="#main">Skip to content</a>
+<div class="app">
+  <aside class="side" id="side" aria-label="Main navigation">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">{{ icon('spark', 20) }}</span><span><b>AIC Enterprise</b><small>AI workforce</small></span></a>
+    {% set cur = request.endpoint %}
+    {% macro nav(endpoint, label, ic, match=none) %}<a class="nav {{ 'active' if cur == endpoint or (match and cur in match) }}" href="{{ url_for(endpoint) }}">{{ icon(ic, 19) }}<span>{{ label }}</span>{{ caller() if caller }}</a>{% endmacro %}
+    {{ nav('dashboard', 'Dashboard', 'grid') }}
+    {{ nav('chat', 'Assistant', 'message') }}
+    {{ nav('workflows', 'Workflows', 'flow', ('workflow_detail',)) }}
+    {{ nav('tasks', 'Tasks', 'tasks') }}
+    {% call nav('approvals', 'Approvals', 'shield') %}{% if pending_count %}<span class="count">{{ pending_count }}</span>{% endif %}{% endcall %}
+    <div class="group">Knowledge and tools</div>
+    {{ nav('knowledge', 'Knowledge base', 'book') }}
+    {{ nav('agents', 'Agents', 'bot') }}
+    {{ nav('tools', 'Tools and MCP', 'plug') }}
+    <div class="group">Insight and records</div>
+    {{ nav('analytics', 'Analytics', 'chart') }}
+    {{ nav('reports', 'Reports', 'file') }}
+    {% if g.user.role in MANAGER %}{{ nav('users', 'Users', 'users') }}{% endif %}
+    {% if g.user.role in ADMIN %}{{ nav('departments', 'Departments', 'building') }}{{ nav('audit', 'Audit log', 'clipboard') }}{% endif %}
+    {{ nav('settings', 'Settings', 'sliders') }}
+    {% if g.user.role == 'super_admin' %}{{ nav('system', 'System', 'server') }}{% endif %}
+    <div class="me">
+      <span class="avatar">{{ g.user.full_name|initials }}</span>
+      <div><b>{{ g.user.full_name }}</b><small>{{ g.user.role|replace('_', ' ') }}</small></div>
+      <form method="post" action="{{ url_for('logout') }}">{{ csrf() }}<button class="icon-btn" title="Sign out" aria-label="Sign out">{{ icon('logout', 18) }}</button></form>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar"><button type="button" class="icon-btn" data-nav-toggle aria-label="Menu" aria-expanded="false" aria-controls="side">{{ icon('menu', 20) }}</button><b>AIC Enterprise</b></div>
+    {% if demo %}<div class="demo-banner">{{ icon('spark', 18) }}<span><b>Demo mode.</b> Answers and plans are simulated by an offline demo model. Set <span class="mono">LLM_PROVIDER=groq</span> and a <span class="mono">GROQ_API_KEY</span> for real work.</span></div>{% endif %}
+    {% if llm_unconfigured %}<div class="demo-banner">{{ icon('alert', 18) }}<span><b>No language model configured.</b> Set <span class="mono">GROQ_API_KEY</span> in <span class="mono">.env</span> (or <span class="mono">LLM_PROVIDER=demo</span> to explore).</span></div>{% endif %}
+    <main id="main">{% block content %}{% endblock %}</main>
+  </div>
+</div>
+{% else %}
+  {% block public %}{% endblock %}
+{% endif %}
+</body>
+</html>

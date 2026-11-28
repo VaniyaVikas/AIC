@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_m.html" import badge, icon, page_head %}
+{% block title %}Agents - AIC Enterprise{% endblock %}
+{% block content %}
+{% call page_head('Agents', 'Specialist agents do the work. The supervisor, planner, critic, verifier and risk officer control how it flows.', 'bot') %}{% endcall %}
+<div class="grid split">
+  <section class="card"><h2>Specialists and control agents</h2>
+    <div class="agents">{% for a in agents %}<a class="agent {{ 'sel' if sel and sel.agent_type == a.agent_type }}" href="{{ url_for('agents', a=a.agent_type) }}">
+      <div class="a-top"><span class="a-ico">{{ icon(AGENT_ICONS.get(a.agent_type, 'bot'), 20) }}</span><b>{{ a.name }}</b></div>
+      <div class="a-meta"><span>{{ 'control plane' if a.agent_type in CONTROL_AGENTS else 'specialist' }}</span><span>{{ a.allowed_tools|length }} tools</span></div></a>{% endfor %}</div></section>
+  <section class="card"><h2>{{ sel.name if sel else 'Select an agent' }}</h2>
+    {% if sel %}<p>{{ sel.description }}</p>
+      <h3 class="mt mb">Capabilities</h3><p class="row">{% for c in sel.capabilities %}<span class="chip">{{ c|replace('_', ' ') }}</span>{% else %}<span class="muted">-</span>{% endfor %}</p>
+      <h3 class="mt mb">Allowed tools</h3><p class="row">{% for t in sel.allowed_tools %}<span class="chip mono">{{ t }}</span>{% else %}<span class="muted">None (control-plane agent)</span>{% endfor %}</p>
+      <h3 class="mt mb">Run history</h3>{% if sel.performance %}<table><tbody>{% for p in sel.performance %}<tr><td>{{ badge(p.status) }}</td><td>{{ p.count }} run{{ '' if p.count == 1 else 's' }}</td><td class="muted">avg {{ p.avg_duration_ms }} ms</td></tr>{% endfor %}</tbody></table>{% else %}<p class="muted">No runs yet.</p>{% endif %}
+    {% else %}<p class="muted">Choose an agent to see its capabilities, allowed tools and run history.</p>{% endif %}</section>
+</div>
+{% endblock %}

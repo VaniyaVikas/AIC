@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% from "_m.html" import csrf, badge, pager, icon, page_head, empty %}
+{% block title %}Workflows - AIC Enterprise{% endblock %}
+{% block content %}
+{% call page_head('Workflows', 'Each workflow is planned, assigned to specialist agents, reviewed and verified. Sensitive actions pause for approval.', 'flow') %}{% endcall %}
+<section class="card mb"><h2>{{ icon('spark', 18) }} What should your team accomplish?</h2>
+  <form method="post" class="row">{{ csrf() }}<input name="objective" aria-label="Objective" required minlength="5" placeholder="e.g. Analyse Q3 expenses and draft a summary for finance">
+    <button class="btn-brand">{{ icon('play', 16) }} Start workflow</button></form>
+  <div class="chips">
+    <button type="button" class="btn-sm" data-fill="Analyse the quarterly budget and expenses" data-target="input[name=objective]">Analyse the quarterly budget</button>
+    <button type="button" class="btn-sm" data-fill="Send a follow up email to the client about our offer" data-target="input[name=objective]">Follow up with a client (needs approval)</button>
+    <button type="button" class="btn-sm" data-fill="Plan a product launch campaign and social media content" data-target="input[name=objective]">Plan a launch campaign</button>
+    <button type="button" class="btn-sm" data-fill="Screen resumes for the senior engineer hiring round" data-target="input[name=objective]">Screen resumes</button>
+  </div></section>
+<section class="card"><h2>History</h2>
+  {% if d["items"] %}<div class="table-wrap"><table><thead><tr><th>Objective</th><th>Status</th><th>Risk</th><th>Created</th></tr></thead><tbody>
+    {% for w in d["items"] %}<tr><td><a href="{{ url_for('workflow_detail', wid=w.id) }}">{{ w.objective }}</a></td><td>{{ badge(w.status) }}</td><td>{{ badge(w.risk_level) }}</td><td class="muted">{{ w.created_at|dt }}</td></tr>{% endfor %}</tbody></table></div>
+    {{ pager('workflows', d, page) }}
+  {% else %}{% call empty('flow', 'No workflows yet', 'Describe an objective above, or pick one of the examples.') %}{% endcall %}{% endif %}
+</section>
+{% endblock %}

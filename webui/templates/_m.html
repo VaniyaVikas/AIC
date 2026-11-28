@@ -1,0 +1,45 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro icon(name, size=18) %}<svg class="ic" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ ICONS[name] }}</svg>{% endmacro %}
+{% macro badge(v) %}<span class="pill {{ v }}"><i class="dot"></i>{{ v|replace('_', ' ') }}</span>{% endmacro %}
+{% macro pager(endpoint, d, page) %}
+<div class="pager">
+  {% if page > 1 %}<a class="btn btn-ghost btn-sm" href="{{ url_for(endpoint, page=page-1, **kwargs) }}">Previous</a>{% endif %}
+  <span class="muted">Page {{ page }} of {{ ((d.total + d.size - 1) // d.size) or 1 }} &middot; {{ d.total }} total</span>
+  {% if page * d.size < d.total %}<a class="btn btn-ghost btn-sm" href="{{ url_for(endpoint, page=page+1, **kwargs) }}">Next</a>{% endif %}
+</div>
+{% endmacro %}
+{% macro page_head(title, sub='', icon_name='') %}
+<header class="page-head">
+  <div>{% if icon_name %}<span class="head-ic">{{ icon(icon_name, 22) }}</span>{% endif %}<h1>{{ title }}</h1>{% if sub %}<p class="sub">{{ sub }}</p>{% endif %}</div>
+  <div class="head-actions">{{ caller() if caller }}</div>
+</header>
+{% endmacro %}
+{% macro empty(icon_name, title, text='') %}
+<div class="empty-state"><span class="empty-ic">{{ icon(icon_name, 26) }}</span><strong>{{ title }}</strong>{% if text %}<p>{{ text }}</p>{% endif %}{{ caller() if caller }}</div>
+{% endmacro %}
+{% macro donut(items, total, size=150) %}
+{% set r = 56 %}{% set C = 351.86 %}
+<svg class="donut" width="{{ size }}" height="{{ size }}" viewBox="0 0 150 150" role="img" aria-label="Chart">
+  <circle cx="75" cy="75" r="{{ r }}" class="donut-track"/>
+  {% set ns = namespace(off=0) %}
+  {% for label, value, cls in items if value > 0 %}
+    {% set seg = (value / total * C) if total else 0 %}
+    <circle cx="75" cy="75" r="{{ r }}" class="donut-seg {{ cls }}" stroke-dasharray="{{ seg|round(2) }} {{ (C - seg)|round(2) }}" stroke-dashoffset="{{ (-ns.off)|round(2) }}" transform="rotate(-90 75 75)"/>
+    {% set ns.off = ns.off + seg %}
+  {% endfor %}
+  <text x="75" y="72" text-anchor="middle" class="donut-num">{{ total }}</text>
+  <text x="75" y="92" text-anchor="middle" class="donut-lbl">total</text>
+</svg>
+{% endmacro %}
+{% macro bar(value, maximum, cls='') %}
+<svg class="bar {{ cls }}" viewBox="0 0 100 8" preserveAspectRatio="none" role="img" aria-label="{{ value }} of {{ maximum }}"><rect class="bar-track" width="100" height="8" rx="4"/><rect class="bar-fill" width="{{ ((value / maximum * 100) if maximum else 0)|round(1) }}" height="8" rx="4"/></svg>
+{% endmacro %}
+{% macro net() %}
+<svg class="net" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <line x1="60" y1="70" x2="190" y2="140"/><line x1="190" y1="140" x2="320" y2="80"/><line x1="190" y1="140" x2="150" y2="270"/>
+  <line x1="150" y1="270" x2="310" y2="300"/><line x1="320" y1="80" x2="350" y2="200"/><line x1="350" y1="200" x2="310" y2="300"/>
+  <line x1="60" y1="70" x2="40" y2="210"/><line x1="40" y1="210" x2="150" y2="270"/><line x1="190" y1="140" x2="350" y2="200"/>
+  <circle cx="60" cy="70" r="5"/><circle cx="190" cy="140" r="9"/><circle cx="320" cy="80" r="5"/><circle cx="150" cy="270" r="7"/>
+  <circle cx="310" cy="300" r="5"/><circle cx="350" cy="200" r="6"/><circle cx="40" cy="210" r="4"/>
+</svg>
+{% endmacro %}

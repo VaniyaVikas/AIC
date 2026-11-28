@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_m.html" import badge, icon, page_head %}
+{% block title %}System - AIC Enterprise{% endblock %}
+{% block content %}
+{% call page_head('System', 'Runtime configuration and health. No secrets are shown.', 'server') %}{% endcall %}
+<div class="grid cols-2">
+  <section class="card"><h2>Runtime</h2><table><tbody>
+    <tr><td>Environment</td><td><b>{{ info.environment }}</b></td></tr><tr><td>Database</td><td><b>{{ info.database }}</b></td></tr><tr><td>Workflow checkpointer</td><td class="mono">{{ info.checkpointer }}</td></tr>
+    <tr><td>Rate limiter</td><td><b>{{ info.rate_limiter }}</b></td></tr><tr><td>Email delivery</td><td><b>{{ info.email }}</b></td></tr><tr><td>Embedder / reranker</td><td>{{ info.embedder }} / {{ info.reranker }}</td></tr></tbody></table></section>
+  <section class="card"><h2>Language model</h2><table><tbody>
+    <tr><td>Provider</td><td>{{ info.llm.provider }} &middot; {% if info.llm.mode == 'demo' %}<span class="pill medium"><i class="dot"></i>demo mode</span>{% elif info.llm.configured %}<span class="pill completed"><i class="dot"></i>configured</span>{% else %}<span class="pill failed"><i class="dot"></i>NOT configured</span>{% endif %}</td></tr>
+    <tr><td>Models</td><td class="mono">{{ info.llm.primary_model }}, {{ info.llm.fast_model }}</td></tr>
+    <tr><td>Calls</td><td>{{ info.llm.calls }}</td></tr><tr><td>Tokens (prompt / completion)</td><td>{{ info.llm.prompt_tokens }} / {{ info.llm.completion_tokens }}</td></tr><tr><td>Average latency</td><td>{{ info.llm.avg_latency_ms }} ms</td></tr></tbody></table></section>
+  <section class="card"><h2>MCP servers</h2><table><tbody>{% for n, s in info.mcp.items() %}<tr><td><b>{{ n }}</b></td><td>{{ badge('error' if s.startswith('error') else s) }}</td></tr>{% endfor %}</tbody></table></section>
+  <section class="card"><h2>Limits and traffic</h2><table><tbody>{% for k, v in info.limits.items() %}<tr><td>{{ k|replace('_', ' ') }}</td><td>{{ v }}</td></tr>{% endfor %}
+    <tr><td>Requests served</td><td>{{ info.metrics.requests }}</td></tr><tr><td>Server errors</td><td>{{ info.metrics.server_errors }}</td></tr><tr><td>Avg / max latency</td><td>{{ info.metrics.avg_latency_ms }} / {{ info.metrics.max_latency_ms }} ms</td></tr></tbody></table></section>
+</div>
+{% endblock %}
