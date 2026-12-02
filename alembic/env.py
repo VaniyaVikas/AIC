@@ -1,4 +1,3 @@
-"""Alembic environment (async engine; URL comes from application settings / DATABASE_URL)."""
 
 import asyncio
 from logging.config import fileConfig

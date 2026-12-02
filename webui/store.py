@@ -1,4 +1,4 @@
-"""Server-side store for API tokens. The browser cookie only carries an opaque session id."""
+
 
 from __future__ import annotations
 

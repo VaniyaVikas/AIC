@@ -1,5 +1,4 @@
-"""Flask web UI for AIC Enterprise. It is a thin, server-rendered client of the FastAPI backend:
-all authorization decisions are made by the backend; the UI only hides what a role cannot use."""
+
 
 from __future__ import annotations
 

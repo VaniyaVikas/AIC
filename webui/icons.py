@@ -1,4 +1,4 @@
-"""Inline SVG icon paths (Feather-style, 24x24 stroke icons)."""
+
 
 from markupsafe import Markup
 

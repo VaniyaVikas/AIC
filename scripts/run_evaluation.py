@@ -1,4 +1,4 @@
-"""Run deterministic evaluation suites and print a report: python -m scripts.run_evaluation"""
+
 
 import asyncio
 import json

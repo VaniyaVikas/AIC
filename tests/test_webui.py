@@ -1,4 +1,3 @@
-"""End-to-end tests of the Flask web UI against a LIVE FastAPI backend (uvicorn in a thread)."""
 
 import itertools
 import json

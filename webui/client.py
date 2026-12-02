@@ -1,4 +1,3 @@
-"""HTTP client for the AIC backend API. Tokens live in the Flask session; one transparent refresh on 401."""
 
 from __future__ import annotations
 

@@ -1,8 +1,4 @@
-"""GroqProvider plumbing against a local Groq-compatible (OpenAI chat-completions) HTTP server.
 
-This verifies request shape, auth header, retry/backoff on 429/5xx, timeout handling and token-usage
-parsing. It does NOT (and cannot) verify the behavior of the real hosted models.
-"""
 
 import json
 import threading
